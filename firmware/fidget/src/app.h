@@ -23,7 +23,7 @@ struct Input {
   int turn = 0;          // dial clicks, + is clockwise
   bool select = false;   // dial pressed
   bool home = false;     // Key A tapped
-  bool keyA = false;     // Key A went down (used as an action key in Drop Stack)
+  bool keyB = false;     // Key B went down (the drop key in Drop Stack)
   bool back = false;     // Key B tapped
   uint32_t holdA = 0;    // how long each key has been held, in ms
   uint32_t holdB = 0;

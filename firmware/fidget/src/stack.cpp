@@ -1,5 +1,5 @@
 // Drop Stack: a falling-block puzzle. Fit the pieces together and full rows disappear.
-// Turn the dial to slide the piece, press it to rotate, and press Key A to drop it.
+// Turn the dial to slide the piece, press it to rotate, and press Key B to drop it.
 #include "app.h"
 #include <Preferences.h>
 
@@ -161,7 +161,7 @@ void stackUpdate(const Input& in) {
           break;
         }
       }
-      if (in.keyA) {                                        // drop all the way
+      if (in.keyB) {                                        // drop all the way
         while (fits(piece.shape, piece.x, piece.y + 1)) { piece.y++; score += 2; }
         lock();
       } else if (now - lastFall >= fallEvery()) {

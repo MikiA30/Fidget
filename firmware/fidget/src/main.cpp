@@ -185,8 +185,8 @@ void loop() {
   if (in.holdA >= HOLD_MS) powerSleep(true);
   if (in.holdB >= HOLD_MS || frameStart - lastActivity > IDLE_SLEEP_MS) powerSleep(false);
 
-  // Key A drops the piece in Drop Stack, so only Key B leaves that game
-  bool leave = in.back || (in.home && screen != STACK);
+  // Key B drops the piece in Drop Stack, so only Key A leaves that game
+  bool leave = in.home || (in.back && screen != STACK);
   if (leave && screen != HOME) open(HOME);
 
   switch (screen) {
