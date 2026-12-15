@@ -51,7 +51,7 @@ Input inputRead() {
   interrupts();
 
   Input in;
-  in.turn = clicks;
+  in.turn = -clicks;            // the encoder counts down when turned clockwise
   in.select = dial.pressed;
   in.home = keyA.released && now - keyA.downAt < TAP_MS;
   in.back = keyB.released && now - keyB.downAt < TAP_MS;
