@@ -25,7 +25,7 @@ The device also sleeps after 60 s without input.
 | Screen | File | What it does |
 | --- | --- | --- |
 | Home | `src/home.cpp` | Menu. |
-| Fruit Peel | `src/peel.cpp` | A 3D fruit that turns as the dial peels it. Each finished fruit plants a seed. |
+| Fruit Peel | `src/peel.cpp` | A peeler shaves strips off a 3D fruit as the dial turns. Each finished fruit plants a seed. |
 | Bubble Pop | `src/bubbles.cpp` | Move the ring with the dial and press to pop. |
 | Memory Garden | `src/garden.cpp` | One flower per seed. Memories are not added yet. |
 

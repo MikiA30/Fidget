@@ -6,7 +6,7 @@ A pocket-sized fidget toy on a keychain. It has a small colour screen, two mecha
 
 ## What it does
 
-- **Fruit Peel.** Turn the dial and a 3D fruit rotates while one long spiral of peel comes off. Turn back and the peel winds on again.
+- **Fruit Peel.** Turn the dial and a peeler shaves a strip of skin off a 3D fruit, which then turns to offer the next strip. Turn back and the skin goes on again.
 - **Bubble Pop.** Move a ring over a sheet of bubbles and pop them one at a time.
 - **Memory Garden.** Every fruit you finish plants a flower, and the garden is remembered when the power is off.
 - **Fidget-friendly sleep.** The keys and dial can be clicked and spun while it is asleep without waking it. Only holding the dial for a second turns it on.
@@ -33,7 +33,7 @@ Before ordering, the layout was printed at 1:1 on paper and the real parts were 
 Written in C++ with PlatformIO, the Arduino-ESP32 core and LovyanGFX. The code is in [`firmware/fidget/`](firmware/fidget/).
 
 - **Drawing.** Each frame is drawn into an off-screen buffer and sent to the display in one go, about 30 times a second, so nothing flickers.
-- **3D fruit.** The sphere is worked out once: for every pixel, which point on the fruit it shows and how brightly that point is lit. Each frame then only has to decide whether that point is still covered by peel, which is a few integer operations per pixel.
+- **3D fruit.** The sphere is worked out once: for every pixel, which point on the fruit it shows and how brightly that point is lit. Each frame then only has to decide whether that point is still covered by peel, which is a few integer operations per pixel. The shading is cut into flat bands for a cartoon look.
 - **Dial.** Both encoder pins interrupt on every edge, and a 16-entry table turns each change into a step forward, a step back, or nothing. Contact bounce cancels itself out without any filtering parts.
 - **Sleep.** The device uses deep sleep instead of a power switch. A tap on the dial wakes the chip for a moment, but it goes back to sleep with the screen off unless the dial is still held a second later.
 - **Text.** The typeface is Fredoka, converted to bitmap fonts by a small script.
