@@ -29,3 +29,17 @@ Everything is through-hole. The XIAO goes on the **back** of the board; the keys
 
 7. **USB test.** Plug in USB-C and upload `firmware/bringup`. Check the display, dial and keys.
 8. **Battery.** With the battery unplugged, solder the battery cable into J2, red to **+**. Hold the battery's plug next to the cable's socket and check that red lines up with red. Check with a multimeter that J2 **+** beeps through to J3 **+**, then plug the battery in.
+
+## Battery level (optional)
+
+The XIAO cannot measure the battery by itself, so two 100k resistors lend it a view of the
+battery through the Key B pin. Solder them on the back with the battery and USB unplugged.
+
+1. One resistor from **J3 +** to Key B's signal leg (the leg nearer the board edge). Sleeve its legs so they cannot touch other joints.
+2. One resistor across Key B's two legs.
+
+![Where the two resistors go](battery-resistors.png)
+
+The firmware notices the resistors at start-up and shows the battery level on the home menu.
+Without them the board works as before, just with no battery level.
+
