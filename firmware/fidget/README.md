@@ -27,6 +27,7 @@ The device also sleeps after 60 s without input.
 | Home | `src/home.cpp` | Menu. |
 | Fruit Peel | `src/peel.cpp` | A peeler shaves strips off a 3D fruit as the dial turns. Each finished fruit plants a seed. |
 | Bubble Pop | `src/bubbles.cpp` | Move the ring with the dial and press to pop. |
+| Brick Bounce | `src/bricks.cpp` | Brick breaker. The dial moves the paddle, a press launches the ball. |
 | Memory Garden | `src/garden.cpp` | One flower per seed. Memories are not added yet. |
 
 Other files: `src/main.cpp` (main loop), `src/input.cpp` (dial and keys), `src/power.cpp` (sleep), `src/board_pins.h` (pin map), `src/lgfx_fidget.h` (display setup).

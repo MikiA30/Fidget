@@ -45,7 +45,7 @@ void burst(int x, int y, uint16_t colour, int count);
 void particlesDraw();
 void starsDraw();                       // slow drifting dots behind the menu and garden
 
-enum Screen { HOME, PEEL, BUBBLES, GARDEN };
+enum Screen { HOME, PEEL, BUBBLES, BRICKS, GARDEN };
 
 void homeEnter();
 Screen homeUpdate(const Input& in);   // returns the screen to open, or HOME to stay
@@ -58,6 +58,10 @@ void peelDraw();
 void bubblesEnter();
 void bubblesUpdate(const Input& in);
 void bubblesDraw();
+
+void bricksEnter();
+void bricksUpdate(const Input& in);
+void bricksDraw();
 
 void gardenBegin();
 void gardenEnter();

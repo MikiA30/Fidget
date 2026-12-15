@@ -1,6 +1,7 @@
 // Fidget
 //
-// A keychain toy with three things to play with: Fruit Peel, Bubble Pop and a Memory Garden.
+// A keychain toy with four things to play with: Fruit Peel, Bubble Pop, Brick Bounce and a
+// Memory Garden.
 // Turn the dial to move, press it to select. Key A goes home, Key B goes back.
 // Hold Key B for 3 s to sleep, or Key A for 3 s to turn off. Hold the dial for 1 s to wake.
 
@@ -138,6 +139,7 @@ static void open(Screen next) {
     case HOME:    homeEnter(); break;
     case PEEL:    peelEnter(); break;
     case BUBBLES: bubblesEnter(); break;
+    case BRICKS:  bricksEnter(); break;
     case GARDEN:  gardenEnter(); break;
   }
 }
@@ -192,6 +194,7 @@ void loop() {
     }
     case PEEL:    peelUpdate(in); break;
     case BUBBLES: bubblesUpdate(in); break;
+    case BRICKS:  bricksUpdate(in); break;
     case GARDEN:  break;
   }
 
@@ -199,6 +202,7 @@ void loop() {
     case HOME:    homeDraw(); break;
     case PEEL:    peelDraw(); break;
     case BUBBLES: bubblesDraw(); break;
+    case BRICKS:  bricksDraw(); break;
     case GARDEN:  gardenDraw(); break;
   }
   particlesDraw();
