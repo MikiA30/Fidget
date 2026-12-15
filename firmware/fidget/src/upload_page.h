@@ -20,8 +20,9 @@ static const char UPLOAD_PAGE[] PROGMEM = R"HTML(<!doctype html>
   #grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .tile { position: relative; }
   .tile img { width: 100%; aspect-ratio: 6 / 7; object-fit: cover; border-radius: 10px; display: block; }
-  .tile button { position: absolute; top: 4px; right: 4px; width: 30px; height: 30px; border: 0;
-                 border-radius: 15px; background: #000c; color: #fff; font-size: 18px; }
+  .tile button { position: absolute; top: 4px; right: 4px; min-width: 36px; height: 36px; border: 0;
+                 border-radius: 18px; background: #000c; color: #fff; font-size: 18px; }
+  .tile button.sure { background: #e03c32; font-size: 14px; font-weight: 700; padding: 0 10px; }
 </style>
 </head>
 <body>
@@ -44,9 +45,17 @@ function show(names) {
     img.src = '/photo?n=' + name;
     const del = document.createElement('button');
     del.textContent = '×';
+    // Two taps to remove: the first turns the button red, the second deletes
     del.onclick = async () => {
-      if (!confirm('Remove this photo?')) return;
+      if (!del.classList.contains('sure')) {
+        del.classList.add('sure');
+        del.textContent = 'Delete?';
+        setTimeout(() => { del.classList.remove('sure'); del.textContent = '×'; }, 3000);
+        return;
+      }
+      status.textContent = 'Removing...';
       show(await (await fetch('/delete?n=' + name, { method: 'POST' })).json());
+      status.textContent = 'Photo removed.';
     };
     tile.append(img, del);
     grid.append(tile);
@@ -75,6 +84,8 @@ function shrink(file) {
 
 document.getElementById('pick').onchange = async event => {
   const files = [...event.target.files];
+  if (!files.length) return;
+  status.textContent = 'Getting ready...';
   let sent = 0;
   for (const file of files) {
     status.textContent = 'Sending ' + (sent + 1) + ' of ' + files.length + '...';

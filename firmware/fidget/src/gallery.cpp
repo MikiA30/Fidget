@@ -71,6 +71,7 @@ static void sendPhoto() {
   String name = server.arg("n");
   if (!validName(name) || !LittleFS.exists("/" + name)) { server.send(404, "text/plain", "Not found"); return; }
   File f = LittleFS.open("/" + name, "r");
+  server.sendHeader("Cache-Control", "max-age=86400");
   server.streamFile(f, "image/jpeg");
   f.close();
 }
@@ -159,8 +160,12 @@ void galleryLeave() {
 void galleryUpdate(const Input& in) {
   if (!ready) return;
   if (sharing) {
-    dns.processNextRequest();
-    server.handleClient();
+    // The phone is served for most of each frame, so pages and photos move quickly
+    for (uint32_t start = millis(); millis() - start < 60;) {
+      dns.processNextRequest();
+      server.handleClient();
+      delay(1);
+    }
     if (WiFi.softAPgetStationNum() > 0) lastRequest = millis();
     if (millis() - lastRequest < WIFI_IDLE_MS) stayAwake(); else stopSharing();
     if (in.select) stopSharing();
