@@ -159,7 +159,9 @@ void setup() {
   gardenBegin();
 
   tft.init();
+  tft.setBrightness(0);        // stay dark until the old picture has been cleared
   tft.setRotation(0);
+  tft.fillScreen(BLACK);
   tft.setBrightness(200);
   if (!woke) showStartupMessage();
 

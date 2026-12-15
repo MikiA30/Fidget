@@ -41,6 +41,7 @@ bool powerBegin() {
 void powerSleep(bool turnOff) {
   turnedOff = turnOff;
   tft.setBrightness(0);
+  tft.fillScreen(BLACK);       // the panel remembers its last picture, so leave it blank
   tft.sleep();
   while (digitalRead(PIN_ENC_SW) == LOW) delay(5);   // don't sleep with the wake button down
   delay(50);
