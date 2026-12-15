@@ -32,7 +32,6 @@ struct Input {
 
 void inputBegin();
 Input inputRead();
-int batteryPercent();   // 0 to 100, or -1 if the board cannot measure it
 
 // Returns true after a sleep, false after power-on or a full turn-off.
 bool powerBegin();
