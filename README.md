@@ -1,43 +1,77 @@
 # Fidget
 
-A pocket-sized fidget toy on a keychain: a small colour screen, two mechanical keys and a clicky dial, running on a rechargeable battery.
+A pocket-sized fidget toy on a keychain. It has a small colour screen, two mechanical keyboard switches and a clicky dial, and it runs for days on a small rechargeable battery. I designed the circuit board, soldered it by hand and wrote the firmware as a gift for a friend.
 
-![Board, front and back](pcb/board-preview.png)
+![Fruit Peel at different stages](docs/images/fruit-peel.png)
+
+## What it does
+
+- **Fruit Peel.** Turn the dial and a 3D fruit rotates while one long spiral of peel comes off. Turn back and the peel winds on again.
+- **Bubble Pop.** Move a ring over a sheet of bubbles and pop them one at a time.
+- **Memory Garden.** Every fruit you finish plants a flower, and the garden is remembered when the power is off.
+- **Fidget-friendly sleep.** The keys and dial can be clicked and spun while it is asleep without waking it. Only holding the dial for a second turns it on.
 
 ## Hardware
 
+![Board, front and back](pcb/board-preview.png)
+
 | Part | Used here |
 | --- | --- |
-| Microcontroller | Seeed XIAO ESP32-S3 Plus |
-| Display | Waveshare 1.69" LCD, ST7789V2, 240 × 280 |
-| Keys | 2 × Gateron Smoothie (MX style) |
+| Microcontroller | Seeed XIAO ESP32-S3 Plus (16 MB flash, 8 MB PSRAM, built-in LiPo charger) |
+| Display | Waveshare 1.69" IPS LCD, ST7789V2, 240 × 280, SPI |
+| Keys | 2 × Gateron Smoothie switches (MX footprint) |
 | Dial | EC11 rotary encoder with push button |
-| Battery | 500 mAh LiPo (Adafruit 1578), charged over USB-C by the XIAO |
-| Board | Custom 2-layer PCB, 50 × 96 mm, through-hole only |
+| Battery | 500 mAh LiPo, charged over USB-C |
+| Board | Custom 2-layer PCB, 50 × 96 mm, designed in KiCad |
 
-## Repository layout
+The board is through-hole only, with no resistors or capacitors to fit. The inputs use the chip's internal pull-ups, and the XIAO handles charging and regulation. That keeps it easy to solder by hand and leaves very little to go wrong.
 
-| Folder | Contents |
-| --- | --- |
-| `firmware/fidget/` | The main program: home menu, Fruit Peel, Bubble Pop, Memory Garden. |
-| `firmware/bringup/` | Test program for a freshly built board. |
-| `pcb/` | KiCad project, schematic PDF and the Gerber files that were manufactured. |
-| `docs/` | Assembly guide. |
+Before ordering, I printed the layout at 1:1 on paper and pushed the real parts through it. That test led to revision B: a larger board with the keys further apart. Details are in [`pcb/`](pcb/README.md), and the build steps are in [`docs/ASSEMBLY.md`](docs/ASSEMBLY.md).
 
-## Status
+## Firmware
 
-- Board rev B is built and passes the bench tests over USB.
-- The main firmware is a first playable version.
-- Still to do: battery test, the printed case, and the Memory Garden content.
+Written in C++ with PlatformIO, the Arduino-ESP32 core and LovyanGFX. The code is in [`firmware/fidget/`](firmware/fidget/).
+
+- **Drawing.** Each frame is drawn into an off-screen buffer and sent to the display in one go, about 30 times a second, so nothing flickers.
+- **3D fruit.** The sphere is worked out once: for every pixel, which point on the fruit it shows and how brightly that point is lit. Each frame then only has to decide whether that point is still covered by peel, which is a few integer operations per pixel.
+- **Dial.** Both encoder pins interrupt on every edge, and a 16-entry table turns each change into a step forward, a step back, or nothing. Contact bounce cancels itself out without any filtering parts.
+- **Sleep.** The device uses deep sleep instead of a power switch. A tap on the dial wakes the chip for a moment, but it goes back to sleep with the screen off unless the dial is still held a second later.
+- **Text.** The typeface is Fredoka, converted to bitmap fonts by a small script.
+
+[`firmware/bringup/`](firmware/bringup/) is a separate test program for a freshly soldered board. It checks the display, dial, keys and sleep one screen at a time.
 
 ## Controls
 
 | Action | Result |
 | --- | --- |
-| Turn the dial | Move / play |
-| Press the dial | Select |
+| Turn the dial | Move, peel |
+| Press the dial | Select, pop |
 | Key A | Home |
 | Key B | Back |
 | Hold Key B for 3 s | Sleep |
 | Hold Key A for 3 s | Turn off |
 | Hold the dial for 1 s | Wake |
+
+## Build it
+
+1. Order the board from the Gerber files in [`pcb/`](pcb/) and solder it following [`docs/ASSEMBLY.md`](docs/ASSEMBLY.md).
+2. Open `firmware/bringup` in VS Code with PlatformIO, upload it and run through the tests.
+3. Open `firmware/fidget` and upload the real thing.
+
+## Repository layout
+
+| Folder | Contents |
+| --- | --- |
+| `firmware/fidget/` | The main program. |
+| `firmware/bringup/` | Board test program. |
+| `pcb/` | KiCad project, schematic PDF and manufactured Gerber files. |
+| `docs/` | Assembly guide and images. |
+
+## Status
+
+- [x] Board revision B designed, manufactured and assembled
+- [x] Bench tests passed over USB
+- [x] First playable firmware
+- [ ] Battery test
+- [ ] 3D-printed case
+- [ ] Memory Garden content
