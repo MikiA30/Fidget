@@ -1,6 +1,6 @@
 # Fidget
 
-A pocket-sized fidget toy on a keychain. It has a small colour screen, two mechanical keyboard switches and a clicky dial, and it runs for days on a small rechargeable battery. I designed the circuit board, soldered it by hand and wrote the firmware as a gift for a friend.
+A pocket-sized fidget toy on a keychain. It has a small colour screen, two mechanical keyboard switches and a clicky dial, and it runs for days on a small rechargeable battery. It is built on a custom circuit board, soldered by hand, and was made as a gift for a friend.
 
 ![Fruit Peel at different stages](docs/images/fruit-peel.png)
 
@@ -26,7 +26,7 @@ A pocket-sized fidget toy on a keychain. It has a small colour screen, two mecha
 
 The board is through-hole only, with no resistors or capacitors to fit. The inputs use the chip's internal pull-ups, and the XIAO handles charging and regulation. That keeps it easy to solder by hand and leaves very little to go wrong.
 
-Before ordering, I printed the layout at 1:1 on paper and pushed the real parts through it. That test led to revision B: a larger board with the keys further apart. Details are in [`pcb/`](pcb/README.md), and the build steps are in [`docs/ASSEMBLY.md`](docs/ASSEMBLY.md).
+Before ordering, the layout was printed at 1:1 on paper and the real parts were pushed through it. That test led to revision B: a larger board with the keys further apart. Details are in [`pcb/`](pcb/README.md), and the build steps are in [`docs/ASSEMBLY.md`](docs/ASSEMBLY.md).
 
 ## Firmware
 
