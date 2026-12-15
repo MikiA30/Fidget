@@ -51,11 +51,16 @@ static bool validName(const String& name) {
   return true;
 }
 
+// Names are never used twice, even after a delete, so a phone never shows a stale picture
 static String nextName() {
-  int highest = 0;
-  for (const String& name : photos) highest = max(highest, (int)name.substring(1, 6).toInt());
+  Preferences store;
+  store.begin("photos", false);
+  int number = store.getInt("next", 1);
+  for (const String& name : photos) number = max(number, (int)name.substring(1, 6).toInt() + 1);
+  store.putInt("next", number + 1);
+  store.end();
   char text[16];
-  snprintf(text, sizeof(text), "p%05d.jpg", highest + 1);
+  snprintf(text, sizeof(text), "p%05d.jpg", number);
   return text;
 }
 
