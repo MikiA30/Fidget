@@ -44,9 +44,10 @@ namespace font { extern const lgfx::GFXfont small, body, heading, title; }
 void label(const char* text, int x, int y, const lgfx::IFont* face, uint16_t colour);
 void burst(int x, int y, uint16_t colour, int count);
 void particlesDraw();
+void stayAwake();                       // puts off the idle sleep, e.g. while photos are being sent
 void starsDraw();                       // slow drifting dots behind the menu and garden
 
-enum Screen { HOME, PEEL, BUBBLES, BRICKS, STACK, GARDEN };
+enum Screen { HOME, PEEL, BUBBLES, BRICKS, STACK, GALLERY, GARDEN };
 
 void homeEnter();
 Screen homeUpdate(const Input& in);   // returns the screen to open, or HOME to stay
@@ -67,6 +68,12 @@ void bricksDraw();
 void stackEnter();
 void stackUpdate(const Input& in);
 void stackDraw();
+
+void galleryBegin();
+void galleryEnter();
+void galleryLeave();
+void galleryUpdate(const Input& in);
+void galleryDraw();
 
 void gardenBegin();
 void gardenEnter();

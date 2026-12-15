@@ -1,9 +1,9 @@
 // Home menu: a carousel. The dial slides the games past and the one in the middle opens.
 #include "app.h"
 
-static const char* const NAMES[] = {"Fruit Peel", "Bubble Pop", "Brick Bounce", "Drop Stack", "Memory Garden"};
-static const Screen TARGETS[] = {PEEL, BUBBLES, BRICKS, STACK, GARDEN};
-static const int COUNT = 5;
+static const char* const NAMES[] = {"Fruit Peel", "Bubble Pop", "Brick Bounce", "Drop Stack", "Photos", "Memory Garden"};
+static const Screen TARGETS[] = {PEEL, BUBBLES, BRICKS, STACK, GALLERY, GARDEN};
+static const int COUNT = 6;
 static const int SPACING = 130;      // distance between neighbours
 static int selected = 0;             // keeps counting past the ends, so the carousel wraps
 static float position = 0;           // where the carousel is now, chasing `selected`
@@ -42,6 +42,12 @@ static void drawIcon(int item, int x, int y, float size) {
     static const int8_t BLOCK[][3] = {{-2, 1, 0}, {-1, 1, 0}, {0, 1, 1}, {1, 1, 1}, {0, 0, 1}, {-1, 0, 0}, {0, -2, 0}, {1, -2, 0}, {1, -1, 0}};
     for (auto& b : BLOCK)
       canvas.fillRoundRect(x + s(b[0] * 17), y + s(b[1] * 17 - 4), s(15) + 1, s(15) + 1, 2, b[2] ? WHITE : YELLOW);
+  } else if (item == 4) {               // a framed photo: sun over two hills
+    canvas.fillRoundRect(x - s(32), y - s(28), s(64), s(56), 5, WHITE);
+    canvas.fillRect(x - s(26), y - s(22), s(52), s(44), BLACK);
+    canvas.fillCircle(x + s(12), y - s(8), s(7), YELLOW);
+    canvas.fillTriangle(x - s(26), y + s(22), x - s(8), y - s(4), x + s(10), y + s(22), YELLOW);
+    canvas.fillTriangle(x - s(2), y + s(22), x + s(12), y + s(6), x + s(26), y + s(22), AMBER);
   } else {                              // flower
     canvas.fillRect(x - 1, y, 3, s(36), LEAF);
     canvas.fillEllipse(x + s(10), y + s(22), s(9), s(4), LEAF);

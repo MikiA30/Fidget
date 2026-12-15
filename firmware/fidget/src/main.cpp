@@ -1,7 +1,7 @@
 // Fidget
 //
-// A keychain toy with five things to play with: Fruit Peel, Bubble Pop, Brick Bounce,
-// Drop Stack and a Memory Garden.
+// A keychain toy with six things to play with: Fruit Peel, Bubble Pop, Brick Bounce,
+// Drop Stack, Photos and a Memory Garden.
 // Turn the dial to move, press it to select. Key A goes home, Key B goes back.
 // Hold Key B for 3 s to sleep, or Key A for 3 s to turn off. Hold the dial for 1 s to wake.
 
@@ -16,6 +16,8 @@ static const uint32_t FRAME_MS = 33;
 
 static Screen screen = HOME;
 static uint32_t lastActivity = 0;
+
+void stayAwake() { lastActivity = millis(); }
 
 void label(const char* text, int x, int y, const lgfx::IFont* face, uint16_t colour) {
   canvas.setFont(face);
@@ -133,6 +135,7 @@ void starsDraw() {
 }
 
 static void open(Screen next) {
+  if (screen == GALLERY && next != GALLERY) galleryLeave();
   screen = next;
   irisFrame = 0;
   switch (screen) {
@@ -141,6 +144,7 @@ static void open(Screen next) {
     case BUBBLES: bubblesEnter(); break;
     case BRICKS:  bricksEnter(); break;
     case STACK:   stackEnter(); break;
+    case GALLERY: galleryEnter(); break;
     case GARDEN:  gardenEnter(); break;
   }
 }
@@ -167,6 +171,7 @@ void setup() {
   tft.fillScreen(BLACK);
   tft.setBrightness(200);
   if (!woke) showStartupMessage();
+  galleryBegin();             // after the message: the very first start formats the photo storage
 
   canvas.setColorDepth(16);
   if (!canvas.createSprite(LCD_WIDTH, LCD_HEIGHT)) {
@@ -199,6 +204,7 @@ void loop() {
     case BUBBLES: bubblesUpdate(in); break;
     case BRICKS:  bricksUpdate(in); break;
     case STACK:   stackUpdate(in); break;
+    case GALLERY: galleryUpdate(in); break;
     case GARDEN:  break;
   }
 
@@ -208,6 +214,7 @@ void loop() {
     case BUBBLES: bubblesDraw(); break;
     case BRICKS:  bricksDraw(); break;
     case STACK:   stackDraw(); break;
+    case GALLERY: galleryDraw(); break;
     case GARDEN:  gardenDraw(); break;
   }
   particlesDraw();
