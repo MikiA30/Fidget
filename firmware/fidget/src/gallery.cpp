@@ -21,7 +21,7 @@ static int current = 0;
 static int loaded = -1;                               // which photo is in `picture` now
 static LGFX_Sprite picture;
 static bool ready = false, sharing = false;
-static String password;
+static const String password = "67676767";         // Wi-Fi passwords need at least 8 characters
 static WebServer server(80);
 static DNSServer dns;
 static File incoming;
@@ -113,18 +113,6 @@ static void finishUpload() {
 }
 
 static void startSharing() {
-  if (password.isEmpty()) {                           // made once, then kept
-    Preferences store;
-    store.begin("photos", false);
-    password = store.getString("pass", "");
-    if (password.length() != 8) {
-      char text[12];
-      snprintf(text, sizeof(text), "%08u", (unsigned)(esp_random() % 100000000));
-      password = text;
-      store.putString("pass", password);
-    }
-    store.end();
-  }
   WiFi.mode(WIFI_AP);
   WiFi.softAP(NETWORK, password.c_str());
   dns.start(53, "*", WiFi.softAPIP());                // every name leads here
