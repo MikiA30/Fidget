@@ -80,4 +80,17 @@ void homeDraw() {
     bool on = i == wrap(selected);
     canvas.fillCircle(120 + (2 * i - COUNT + 1) * 8, 246, on ? 4 : 2, on ? YELLOW : GREY);
   }
+
+  // Battery: turns red and blinks when it is nearly empty
+  int percent = batteryPercent();
+  bool low = percent < 15;
+  if (!low || (millis() / 500) % 2 == 0) {
+    uint16_t colour = low ? rgb(230, 60, 50) : GREY;
+    canvas.drawRoundRect(88, 259, 24, 12, 2, colour);
+    canvas.fillRect(112, 262, 2, 6, colour);
+    canvas.fillRect(90, 261, max(1, percent * 20 / 100), 8, colour);
+    char text[8];
+    snprintf(text, sizeof(text), "%d%%", percent);
+    label(text, 136, 265, &font::small, colour);
+  }
 }

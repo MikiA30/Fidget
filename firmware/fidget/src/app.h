@@ -36,6 +36,7 @@ Input inputRead();
 // Returns true after a sleep, false after power-on or a full turn-off.
 bool powerBegin();
 void powerSleep(bool turnOff);
+int batteryPercent();   // rough, worked out from the battery voltage
 
 // Fredoka in four sizes (see fonts.cpp)
 namespace font { extern const lgfx::GFXfont small, body, heading, title; }
