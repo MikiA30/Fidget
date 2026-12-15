@@ -47,28 +47,3 @@ void powerSleep(bool turnOff) {
   delay(50);
   sleepNow();
 }
-
-// Battery level. The board halves the battery voltage onto PIN_BAT_ADC.
-// A LiPo does not drain in a straight line, so the percentage comes from a small table.
-static float readVolts() {
-  uint32_t mv = 0;
-  for (int i = 0; i < 16; i++) mv += analogReadMilliVolts(PIN_BAT_ADC);
-  return mv / 16 * 2 / 1000.0f;
-}
-
-int batteryPercent() {
-  static const float VOLTS[]   = {3.30f, 3.50f, 3.60f, 3.65f, 3.70f, 3.75f, 3.80f, 3.90f, 4.00f, 4.10f, 4.20f};
-  static const uint8_t LEVEL[] = {0,     3,     8,     15,    25,    35,    45,    62,    78,    90,    100};
-  static float volts = 0;
-  static uint32_t lastRead = 0;
-  if (volts == 0) volts = readVolts();
-  if (millis() - lastRead > 500) {             // a slow average keeps the number steady
-    lastRead = millis();
-    volts += (readVolts() - volts) * 0.1f;
-  }
-  if (volts <= VOLTS[0]) return 0;
-  for (int i = 1; i < 11; i++)
-    if (volts < VOLTS[i])
-      return LEVEL[i - 1] + (int)((volts - VOLTS[i - 1]) / (VOLTS[i] - VOLTS[i - 1]) * (LEVEL[i] - LEVEL[i - 1]));
-  return 100;
-}
