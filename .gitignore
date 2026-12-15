@@ -1,0 +1,16 @@
+# PlatformIO and VS Code
+.pio/
+.vscode/
+
+# macOS
+.DS_Store
+
+# KiCad backups and local state
+*-backups/
+*.kicad_prl
+*.lck
+fp-info-cache
+_autosave-*
+
+# Personal notes and old files
+_private/

@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "Fidget")(type "KiCad")(uri "${KIPRJMOD}/fidget.pretty")(options "")(descr "Fidget custom footprints"))
+)

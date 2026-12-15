@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "Fidget")(type "KiCad")(uri "${KIPRJMOD}/fidget.kicad_sym")(options "")(descr "Fidget custom symbols"))
+)
