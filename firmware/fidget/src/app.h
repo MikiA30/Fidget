@@ -23,6 +23,7 @@ struct Input {
   int turn = 0;          // dial clicks, + is clockwise
   bool select = false;   // dial pressed
   bool home = false;     // Key A tapped
+  bool keyA = false;     // Key A went down (used as an action key in Drop Stack)
   bool back = false;     // Key B tapped
   uint32_t holdA = 0;    // how long each key has been held, in ms
   uint32_t holdB = 0;
@@ -45,7 +46,7 @@ void burst(int x, int y, uint16_t colour, int count);
 void particlesDraw();
 void starsDraw();                       // slow drifting dots behind the menu and garden
 
-enum Screen { HOME, PEEL, BUBBLES, BRICKS, GARDEN };
+enum Screen { HOME, PEEL, BUBBLES, BRICKS, STACK, GARDEN };
 
 void homeEnter();
 Screen homeUpdate(const Input& in);   // returns the screen to open, or HOME to stay
@@ -62,6 +63,10 @@ void bubblesDraw();
 void bricksEnter();
 void bricksUpdate(const Input& in);
 void bricksDraw();
+
+void stackEnter();
+void stackUpdate(const Input& in);
+void stackDraw();
 
 void gardenBegin();
 void gardenEnter();

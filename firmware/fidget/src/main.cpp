@@ -1,7 +1,7 @@
 // Fidget
 //
-// A keychain toy with four things to play with: Fruit Peel, Bubble Pop, Brick Bounce and a
-// Memory Garden.
+// A keychain toy with five things to play with: Fruit Peel, Bubble Pop, Brick Bounce,
+// Drop Stack and a Memory Garden.
 // Turn the dial to move, press it to select. Key A goes home, Key B goes back.
 // Hold Key B for 3 s to sleep, or Key A for 3 s to turn off. Hold the dial for 1 s to wake.
 
@@ -140,6 +140,7 @@ static void open(Screen next) {
     case PEEL:    peelEnter(); break;
     case BUBBLES: bubblesEnter(); break;
     case BRICKS:  bricksEnter(); break;
+    case STACK:   stackEnter(); break;
     case GARDEN:  gardenEnter(); break;
   }
 }
@@ -184,7 +185,9 @@ void loop() {
   if (in.holdA >= HOLD_MS) powerSleep(true);
   if (in.holdB >= HOLD_MS || frameStart - lastActivity > IDLE_SLEEP_MS) powerSleep(false);
 
-  if ((in.home || in.back) && screen != HOME) open(HOME);
+  // Key A drops the piece in Drop Stack, so only Key B leaves that game
+  bool leave = in.back || (in.home && screen != STACK);
+  if (leave && screen != HOME) open(HOME);
 
   switch (screen) {
     case HOME: {
@@ -195,6 +198,7 @@ void loop() {
     case PEEL:    peelUpdate(in); break;
     case BUBBLES: bubblesUpdate(in); break;
     case BRICKS:  bricksUpdate(in); break;
+    case STACK:   stackUpdate(in); break;
     case GARDEN:  break;
   }
 
@@ -203,6 +207,7 @@ void loop() {
     case PEEL:    peelDraw(); break;
     case BUBBLES: bubblesDraw(); break;
     case BRICKS:  bricksDraw(); break;
+    case STACK:   stackDraw(); break;
     case GARDEN:  gardenDraw(); break;
   }
   particlesDraw();

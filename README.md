@@ -11,6 +11,7 @@ A pocket-sized fidget toy on a keychain. It has a small colour screen, two mecha
 - **Fruit Peel.** Turn the dial and a peeler shaves a strip of skin off a 3D fruit, which then turns to offer the next strip. Turn back and the skin goes on again.
 - **Bubble Pop.** Move a ring over a sheet of bubbles and pop them one at a time.
 - **Brick Bounce.** A brick breaker with the paddle on the dial, five level layouts that speed up, and capsules that split the ball in three or widen the paddle.
+- **Drop Stack.** A falling-block puzzle: slide with the dial, press to rotate, Key A to drop, and full rows vanish.
 - **Memory Garden.** Every fruit you finish plants a flower, and the garden is remembered when the power is off.
 - **Fidget-friendly sleep.** The keys and dial can be clicked and spun while it is asleep without waking it. Only holding the dial for a second turns it on.
 
@@ -49,7 +50,7 @@ Written in C++ with PlatformIO, the Arduino-ESP32 core and LovyanGFX. The code i
 | --- | --- |
 | Turn the dial | Move, peel |
 | Press the dial | Select, pop |
-| Key A | Home |
+| Key A | Home (drops the piece in Drop Stack) |
 | Key B | Back |
 | Hold Key B for 3 s | Sleep |
 | Hold Key A for 3 s | Turn off |
