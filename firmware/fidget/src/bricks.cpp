@@ -1,5 +1,6 @@
 // Brick Bounce: the dial slides the paddle, the ball clears the bricks.
 // Marked bricks drop a capsule: one splits every ball in three, the other widens the paddle.
+// The game opens on a small menu: carry on, start again, or start at any level reached before.
 #include "app.h"
 #include <Preferences.h>
 
@@ -33,7 +34,10 @@ static Ball balls[MAX_BALLS];
 static Drop drops[MAX_DROPS];
 static Phase phase = OVER;
 static bool started = false;
-static int level = 0, lives = 0, score = 0, best = 0;
+static bool inMenu = true, paused = false;
+static int menuChoice = 0;
+static int level = 0, lives = 0, score = 0;
+static int best = 0, reached = 1;            // best score and highest level, both kept in flash
 static float speed = 3.0f;                   // pixels per frame
 static float paddleX = 120, paddleTarget = 120;
 static uint32_t wideUntil = 0, phaseAt = 0, lastFrame = 0;
@@ -69,23 +73,45 @@ static void loadLevel() {
     }
   }
   speed = min(3.0f + 0.25f * level, 5.0f);                  // a little faster every level
+  if (level + 1 > reached) { reached = level + 1; store.putInt("reached", reached); }
   parkBall();
 }
 
-static void newGame() {
-  level = 0; score = 0; lives = START_LIVES;
+static void saveBest() {
+  if (score > best) { best = score; store.putInt("best", best); }
+}
+
+static void newGame(int startLevel) {
+  level = startLevel; score = 0; lives = START_LIVES;
   paddleX = paddleTarget = 120;
   loadLevel();
 }
+
+// The menu lists "Continue" when a game is under way, then one entry per level reached.
+static bool gameUnderWay() { return phase != OVER; }
+static int menuCount() { return (gameUnderWay() ? 1 : 0) + reached; }
 
 void bricksEnter() {
   if (!started) {
     store.begin("bricks", false);
     best = store.getInt("best", 0);
+    reached = max(1, (int)store.getInt("reached", 1));
     started = true;
   }
-  if (phase == OVER) newGame();
+  saveBest();
+  inMenu = true;
+  menuChoice = 0;
   lastFrame = millis();
+}
+
+static void updateMenu(const Input& in) {
+  int count = menuCount();
+  menuChoice = ((menuChoice + in.turn) % count + count) % count;
+  if (!in.select) return;
+  int startLevel = menuChoice - (gameUnderWay() ? 1 : 0);   // -1 means "Continue"
+  if (startLevel < 0) paused = phase == PLAYING;            // wait for a press before the ball moves
+  else { newGame(startLevel); paused = false; }
+  inMenu = false;
 }
 
 static void multiBall() {
@@ -166,11 +192,17 @@ void bricksUpdate(const Input& in) {
   uint32_t now = millis();
   float frames = constrain((now - lastFrame) / 33.0f, 0.5f, 2.0f);   // keeps the pace steady
   lastFrame = now;
+  if (inMenu) { updateMenu(in); return; }
 
   int half = paddleHalf();
   paddleTarget = constrain(paddleTarget + in.turn * 14, (float)(half + 2), (float)(LCD_WIDTH - half - 2));
   paddleX += (paddleTarget - paddleX) * 0.45f;
   paddleX = constrain(paddleX, (float)(half + 2), (float)(LCD_WIDTH - half - 2));
+
+  if (paused) {
+    if (in.select) paused = false;
+    return;
+  }
 
   switch (phase) {
     case READY:
@@ -206,20 +238,17 @@ void bricksUpdate(const Input& in) {
       for (Ball& b : balls) anyLive |= b.live;
       if (!anyLive) {
         if (--lives > 0) parkBall();
-        else {
-          phase = OVER;
-          if (score > best) { best = score; store.putInt("best", best); }
-        }
+        else { phase = OVER; saveBest(); }
       }
       break;
     }
 
     case CLEARED:
-      if (now - phaseAt > 1200) { level++; loadLevel(); }
+      if (now - phaseAt > 1200) { level++; saveBest(); loadLevel(); }
       break;
 
     case OVER:
-      if (in.select) newGame();
+      if (in.select) bricksEnter();                         // back to the menu
       break;
   }
 
@@ -237,8 +266,36 @@ static void drawMark(uint8_t kind, int cx, int cy) {
   }
 }
 
+static void drawMenu() {
+  char text[32];
+  canvas.fillScreen(BLACK);
+  starsDraw();
+  label("Brick Bounce", 120, 46, &font::heading, YELLOW);
+  snprintf(text, sizeof(text), "Best score  %d", best);
+  label(text, 120, 82, &font::body, WHITE);
+  snprintf(text, sizeof(text), "Highest level  %d", reached);
+  label(text, 120, 106, &font::small, GREY);
+
+  // Three rows are visible at a time, with the chosen one kept in the middle when it can be
+  int count = menuCount();
+  int first = constrain(menuChoice - 1, 0, max(0, count - 3));
+  for (int row = 0; row < 3 && first + row < count; row++) {
+    int item = first + row;
+    int startLevel = item - (gameUnderWay() ? 1 : 0);
+    if (startLevel < 0) snprintf(text, sizeof(text), "Continue");
+    else if (startLevel == 0) snprintf(text, sizeof(text), "New game");
+    else snprintf(text, sizeof(text), "Start at level %d", startLevel + 1);
+    int y = 152 + row * 34;
+    if (item == menuChoice) canvas.fillRoundRect(28, y - 15, 184, 30, 10, YELLOW);
+    label(text, 120, y, &font::body, item == menuChoice ? BLACK : GREY);
+  }
+  if (first > 0) canvas.fillTriangle(120, 126, 114, 132, 126, 132, GREY);                  // more above
+  if (first + 3 < count) canvas.fillTriangle(120, 256, 114, 250, 126, 250, GREY);          // more below
+}
+
 void bricksDraw() {
   char text[24];
+  if (inMenu) { drawMenu(); return; }
   canvas.fillScreen(BLACK);
 
   // Score in the middle, level to its left, lives to its right
@@ -271,7 +328,9 @@ void bricksDraw() {
   for (const Ball& b : balls)
     if (b.live) canvas.fillCircle((int)b.x, (int)b.y, BALL_R, WHITE);
 
-  if (phase == READY) {
+  if (paused) {
+    label("Press the dial to continue", 120, 190, &font::small, YELLOW);
+  } else if (phase == READY) {
     label("Turn to move", 120, 180, &font::small, GREY);
     label("Press the dial to launch", 120, 200, &font::small, GREY);
   } else if (phase == CLEARED) {
@@ -284,6 +343,6 @@ void bricksDraw() {
     label(text, 120, 150, &font::body, WHITE);
     snprintf(text, sizeof(text), "Best %d", best);
     label(text, 120, 172, &font::small, GREY);
-    label("Press the dial to play", 120, 196, &font::small, GREY);
+    label("Press the dial", 120, 196, &font::small, GREY);
   }
 }
