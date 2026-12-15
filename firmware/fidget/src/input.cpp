@@ -17,15 +17,20 @@ static void IRAM_ATTR onEncEdge() {
 struct Button {
   uint8_t pin;
   bool down = false, lastRaw = false, pressed = false, released = false;
+  bool started = false, ignore = false;
   uint32_t changedAt = 0, downAt = 0;
 
   void update(uint32_t now) {
     pressed = released = false;
     bool raw = digitalRead(pin) == LOW;
+    // A button already held at start-up (the dial, held to wake) is not a press
+    if (!started) { started = true; down = lastRaw = ignore = raw; downAt = now; return; }
     if (raw != lastRaw) { lastRaw = raw; changedAt = now; }
     if (raw != down && now - changedAt >= 5) {
       down = raw;
-      if (down) { pressed = true; downAt = now; } else released = true;
+      if (down) { pressed = true; downAt = now; }
+      else if (ignore) ignore = false;
+      else released = true;
     }
   }
 };
