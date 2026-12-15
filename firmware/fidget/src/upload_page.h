@@ -28,7 +28,6 @@ static const char UPLOAD_PAGE[] PROGMEM = R"HTML(<!doctype html>
 <body>
 <h1>Fidget photos</h1>
 <p>Pick photos to put on the Fidget. They are cropped to fit its screen.</p>
-<p>Choose from your photo library. Taking a new photo does not work on this page, so take it with the camera first.</p>
 <label class="add">Add photos<input id="pick" type="file" accept="image/*" multiple></label>
 <div id="status"></div>
 <div id="grid"></div>

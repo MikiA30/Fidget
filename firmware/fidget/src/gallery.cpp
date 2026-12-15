@@ -1,5 +1,6 @@
 // Photos: a gallery the dial flips through. Pressing the dial starts a private Wi-Fi
-// network so a phone can add or remove photos from a web page. No app is needed.
+// network so a phone can add or remove photos from a web page. No app is needed:
+// the screen shows one QR code to join the Wi-Fi and a second to open the page.
 #include "app.h"
 #include <LittleFS.h>
 #include <Preferences.h>
@@ -126,17 +127,24 @@ static void startSharing() {
   }
   WiFi.mode(WIFI_AP);
   WiFi.softAP(NETWORK, password.c_str());
-  dns.start(53, "*", WiFi.softAPIP());                // every address leads to the upload page
+  dns.start(53, "*", WiFi.softAPIP());                // every name leads here
 
   server.on("/", HTTP_GET, [] { server.send_P(200, "text/html", UPLOAD_PAGE); });
   server.on("/list", HTTP_GET, sendList);
   server.on("/photo", HTTP_GET, sendPhoto);
   server.on("/delete", HTTP_POST, deletePhoto);
   server.on("/upload", HTTP_POST, finishUpload, receivePhoto);
-  server.onNotFound([] {
-    server.sendHeader("Location", "http://192.168.4.1/");
-    server.send(302, "text/plain", "");
-  });
+  // Phones test a new Wi-Fi for internet and open a cramped sign-in window if the test fails.
+  // That window cannot use the camera and drops the Wi-Fi when it closes, so the tests are
+  // answered the way the phone hopes and the page is opened in the real browser instead.
+  static const char APPLE_OK[] = "<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>";
+  server.on("/hotspot-detect.html", [] { server.send(200, "text/html", APPLE_OK); });
+  server.on("/library/test/success.html", [] { server.send(200, "text/html", APPLE_OK); });
+  server.on("/generate_204", [] { server.send(204, "text/plain", ""); });
+  server.on("/gen_204", [] { server.send(204, "text/plain", ""); });
+  server.on("/connecttest.txt", [] { server.send(200, "text/plain", "Microsoft Connect Test"); });
+  server.on("/ncsi.txt", [] { server.send(200, "text/plain", "Microsoft NCSI"); });
+  server.onNotFound([] { server.send(404, "text/plain", "Not found"); });
   server.begin();
   sharing = true;
   lastRequest = millis();
@@ -200,20 +208,20 @@ static void loadPicture() {
   if (f) f.close();
 }
 
+// Two steps, each a QR code for the phone's camera: join the Wi-Fi, then open the page
 static void drawSharing() {
-  char text[40];
+  char text[64];
+  bool joined = WiFi.softAPgetStationNum() > 0;
   canvas.fillScreen(BLACK);
-  label("Add photos", 120, 40, &font::heading, YELLOW);
-  label("1. On your phone, join Wi-Fi", 120, 76, &font::small, WHITE);
-  label(NETWORK, 120, 100, &font::body, YELLOW);
-  snprintf(text, sizeof(text), "Password  %s", password.c_str());
-  label(text, 120, 124, &font::small, WHITE);
-  label("2. A page opens. If not, visit", 120, 156, &font::small, WHITE);
-  label("192.168.4.1", 120, 180, &font::body, YELLOW);
-  int phones = WiFi.softAPgetStationNum();
-  snprintf(text, sizeof(text), "%s   %d photos", phones ? "Phone connected" : "Waiting for a phone", (int)photos.size());
-  label(text, 120, 216, &font::small, phones ? YELLOW : GREY);
-  label("Press the dial when done", 120, 246, &font::small, GREY);
+  label(joined ? "2. Scan to open the page" : "1. Scan to join the Wi-Fi", 120, 26, &font::small, YELLOW);
+  canvas.fillRoundRect(30, 42, 180, 180, 8, WHITE);
+  if (joined) snprintf(text, sizeof(text), "http://192.168.4.1");
+  else snprintf(text, sizeof(text), "WIFI:T:WPA;S:%s;P:%s;;", NETWORK, password.c_str());
+  canvas.qrcode(text, 45, 57, 150);
+  if (joined) snprintf(text, sizeof(text), "or visit 192.168.4.1");
+  else snprintf(text, sizeof(text), "%s   %s", NETWORK, password.c_str());
+  label(text, 120, 238, &font::small, WHITE);
+  label("Press the dial when done", 120, 260, &font::small, GREY);
 }
 
 void galleryDraw() {

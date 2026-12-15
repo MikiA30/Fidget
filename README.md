@@ -12,7 +12,7 @@ A pocket-sized fidget toy on a keychain. It has a small colour screen, two mecha
 - **Bubble Pop.** Move a ring over a sheet of bubbles and pop them one at a time.
 - **Brick Bounce.** A brick breaker with the paddle on the dial, five level layouts that speed up, and capsules that split the ball in three or widen the paddle.
 - **Drop Stack.** A falling-block puzzle: slide with the dial, press to rotate, Key B to drop, and full rows vanish.
-- **Photos.** A gallery the dial flips through. Pressing the dial starts a private Wi-Fi network, and a phone adds or removes photos from a web page, with no app.
+- **Photos.** A gallery the dial flips through. Pressing the dial starts a private Wi-Fi network and shows QR codes: scan one to join, scan the next to open a page that adds or removes photos. No app needed.
 - **Memory Garden.** Every fruit you finish plants a flower, and the garden is remembered when the power is off.
 - **Fidget-friendly sleep.** The keys and dial can be clicked and spun while it is asleep without waking it. Only holding the dial for a second turns it on.
 
