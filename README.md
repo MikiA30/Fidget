@@ -76,6 +76,6 @@ Written in C++ with PlatformIO, the Arduino-ESP32 core and LovyanGFX. The code i
 - [x] Board revision B designed, manufactured and assembled
 - [x] Bench tests passed over USB
 - [x] First playable firmware
-- [x] Runs on battery
+- [x] Runs on battery, shows battery level
 - [ ] 3D-printed case
 - [ ] Memory Garden content
