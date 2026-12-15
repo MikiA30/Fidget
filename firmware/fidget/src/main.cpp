@@ -64,21 +64,34 @@ static const LogoPiece LOGO[] = {
 };
 static const int LOGO_X = 15, LOGO_Y = 122, BAR_H = 7, BAR_GAP = 4;
 
+// Draws a line of text a little brighter each step, so it fades in
+static void fadeIn(const char* text, int y, uint8_t r, uint8_t g, uint8_t b) {
+  for (int step = 1; step <= 8; step++) {
+    tft.setTextColor(rgb(r * step / 8, g * step / 8, b * step / 8));
+    tft.drawString(text, LCD_WIDTH / 2, y);
+    delay(35);
+  }
+}
+
 static void showStartupMessage() {
-  tft.fillScreen(WHITE);
-  tft.setTextColor(INK, WHITE);
+  tft.fillScreen(BLACK);
   tft.setFont(&font::heading);
   tft.setTextDatum(middle_center);
-  tft.drawString("Made in Ithaca,", LCD_WIDTH / 2, 112);
-  tft.drawString("for adventures", LCD_WIDTH / 2, 142);
-  tft.drawString("in Texas.", LCD_WIDTH / 2, 172);
-  delay(2500);
+  delay(300);
+  fadeIn("Made in Ithaca,", 106, 255, 255, 255);
+  fadeIn("for adventures", 138, 255, 255, 255);
+  fadeIn("in Texas.", 170, 255, 204, 0);
+  for (int w = 0; w <= 60; w += 3) {                    // a yellow line grows out underneath
+    tft.fillRect(LCD_WIDTH / 2 - w, 192, 2 * w, 3, YELLOW);
+    delay(12);
+  }
+  delay(1600);
 
   // Second screen: "Good luck at", then the logo builds up below it one line at a time
-  tft.fillScreen(WHITE);
-  tft.drawString("Good luck at", LCD_WIDTH / 2, 78);
-  delay(500);
-  const uint16_t blue = rgb(15, 98, 254);
+  tft.fillScreen(BLACK);
+  fadeIn("Good luck at", 78, 255, 255, 255);
+  delay(300);
+  const uint16_t blue = rgb(40, 120, 255);
   for (int bar = 0; bar < 8; bar++) {
     for (int line = 0; line < BAR_H; line++) {
       for (const LogoPiece& piece : LOGO)
@@ -90,23 +103,53 @@ static void showStartupMessage() {
   delay(1800);
 }
 
+// Every change of screen opens like a camera iris
+static const int IRIS_FRAMES = 12;
+static int irisFrame = IRIS_FRAMES;
+
+static void drawIris() {
+  if (irisFrame >= IRIS_FRAMES) return;
+  float t = (float)++irisFrame / IRIS_FRAMES;
+  int radius = (int)(190 * t * t);
+  for (int y = 0; y < LCD_HEIGHT; y++) {
+    int dy = y - LCD_HEIGHT / 2;
+    int half = abs(dy) < radius ? (int)sqrtf((float)(radius * radius - dy * dy)) : 0;
+    canvas.drawFastHLine(0, y, LCD_WIDTH / 2 - half, BLACK);
+    canvas.drawFastHLine(LCD_WIDTH / 2 + half, y, LCD_WIDTH / 2 - half, BLACK);
+  }
+  canvas.drawCircle(LCD_WIDTH / 2, LCD_HEIGHT / 2, radius, YELLOW);
+  canvas.drawCircle(LCD_WIDTH / 2, LCD_HEIGHT / 2, radius + 1, YELLOW);
+}
+
+// A few dim dots drifting upwards
+void starsDraw() {
+  uint32_t now = millis();
+  for (int i = 0; i < 14; i++) {
+    int x = (i * 53 + 17) % LCD_WIDTH;
+    int y = LCD_HEIGHT - (int)((now / (40 + i * 7) + i * 97) % LCD_HEIGHT);
+    canvas.fillCircle(x, y, i % 3 == 0 ? 2 : 1, AMBER);
+  }
+}
+
 static void open(Screen next) {
   screen = next;
+  irisFrame = 0;
   switch (screen) {
     case HOME:    homeEnter(); break;
     case PEEL:    peelEnter(); break;
     case BUBBLES: bubblesEnter(); break;
-    case GARDEN:  break;
+    case GARDEN:  gardenEnter(); break;
   }
 }
 
 // Shown while a key is held, so sleep or turn-off doesn't come as a surprise
 static void drawHoldBar(const char* text, uint32_t heldMs) {
   int w = 160 * min(heldMs, HOLD_MS) / HOLD_MS;
-  canvas.fillRoundRect(30, 118, 180, 44, 10, INK);
+  canvas.fillRoundRect(28, 116, 184, 48, 12, BLACK);
+  canvas.drawRoundRect(28, 116, 184, 48, 12, YELLOW);
   label(text, 120, 132, &font::small, WHITE);
-  canvas.fillRoundRect(40, 146, 160, 6, 3, rgb(90, 84, 90));
-  if (w > 0) canvas.fillRoundRect(40, 146, w, 6, 3, PINK);
+  canvas.fillRoundRect(40, 148, 160, 6, 3, AMBER);
+  if (w > 0) canvas.fillRoundRect(40, 148, w, 6, 3, YELLOW);
 }
 
 void setup() {
@@ -157,6 +200,7 @@ void loop() {
     case GARDEN:  gardenDraw(); break;
   }
   particlesDraw();
+  drawIris();
   if (in.holdA > 800) drawHoldBar("Keep holding to turn off", in.holdA);
   else if (in.holdB > 800) drawHoldBar("Keep holding to sleep", in.holdB);
   canvas.pushSprite(0, 0);

@@ -2,6 +2,8 @@
 
 A pocket-sized fidget toy on a keychain. It has a small colour screen, two mechanical keyboard switches and a clicky dial, and it runs for days on a small rechargeable battery. It is built on a custom circuit board, soldered by hand, and was made as a gift for a friend.
 
+![Start-up, home menu, Bubble Pop and Memory Garden](docs/images/screens.png)
+
 ![Fruit Peel at different stages](docs/images/fruit-peel.png)
 
 ## What it does

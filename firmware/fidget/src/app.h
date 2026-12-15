@@ -11,11 +11,12 @@ extern LGFX_Sprite canvas;    // every frame is drawn here first, then pushed to
 constexpr uint16_t rgb(uint8_t r, uint8_t g, uint8_t b) {
   return ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3);
 }
-constexpr uint16_t PINK  = rgb(255, 106, 180);
-constexpr uint16_t SOFT  = rgb(255, 236, 244);   // background
-constexpr uint16_t INK   = rgb(40, 36, 40);
-constexpr uint16_t WHITE = 0xFFFF;
-constexpr uint16_t LEAF  = rgb(96, 180, 90);
+constexpr uint16_t BLACK  = 0x0000;
+constexpr uint16_t WHITE  = 0xFFFF;
+constexpr uint16_t YELLOW = rgb(255, 204, 0);
+constexpr uint16_t AMBER  = rgb(120, 92, 0);      // dim yellow
+constexpr uint16_t GREY   = rgb(110, 110, 110);
+constexpr uint16_t LEAF   = rgb(96, 180, 90);
 
 // What the player did since the last frame
 struct Input {
@@ -42,6 +43,7 @@ namespace font { extern const lgfx::GFXfont small, body, heading, title; }
 void label(const char* text, int x, int y, const lgfx::IFont* face, uint16_t colour);
 void burst(int x, int y, uint16_t colour, int count);
 void particlesDraw();
+void starsDraw();                       // slow drifting dots behind the menu and garden
 
 enum Screen { HOME, PEEL, BUBBLES, GARDEN };
 
@@ -58,5 +60,6 @@ void bubblesUpdate(const Input& in);
 void bubblesDraw();
 
 void gardenBegin();
+void gardenEnter();
 void gardenAddSeed();
 void gardenDraw();

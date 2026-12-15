@@ -1,48 +1,73 @@
-// Home menu: three cards, the dial moves between them.
+// Home menu: a carousel. The dial slides the games past and the one in the middle opens.
 #include "app.h"
 
 static const char* const NAMES[] = {"Fruit Peel", "Bubble Pop", "Memory Garden"};
 static const Screen TARGETS[] = {PEEL, BUBBLES, GARDEN};
 static const int COUNT = 3;
-static int selected = 0;
+static const int SPACING = 130;      // distance between neighbours
+static int selected = 0;             // keeps counting past the ends, so the carousel wraps
+static float position = 0;           // where the carousel is now, chasing `selected`
+
+static int wrap(int i) { return ((i % COUNT) + COUNT) % COUNT; }
 
 void homeEnter() {}
 
 Screen homeUpdate(const Input& in) {
-  selected = ((selected + in.turn) % COUNT + COUNT) % COUNT;
-  return in.select ? TARGETS[selected] : HOME;
+  selected += in.turn;
+  return in.select ? TARGETS[wrap(selected)] : HOME;
 }
 
-static void drawIcon(int item, int x, int y) {
-  canvas.fillCircle(x, y, 17, WHITE);
+// Each icon is drawn around (x, y) at a size where 1.0 is full size
+static void drawIcon(int item, int x, int y, float size) {
+  auto s = [size](float v) { return (int)(v * size); };
   if (item == 0) {                      // apple
-    canvas.fillCircle(x, y + 2, 10, rgb(226, 58, 70));
-    canvas.fillEllipse(x + 5, y - 10, 5, 3, LEAF);
-  } else if (item == 1) {               // bubble
-    canvas.fillCircle(x, y, 11, rgb(255, 170, 205));
-    canvas.fillCircle(x - 4, y - 4, 3, WHITE);
-  } else {                              // flower
-    canvas.fillRect(x - 1, y, 3, 12, LEAF);
-    for (int i = 0; i < 5; i++) {
-      float a = i * 1.2566f;
-      canvas.fillCircle(x + cosf(a) * 6, y - 3 + sinf(a) * 6, 4, PINK);
+    canvas.fillRoundRect(x - s(2), y - s(44), s(5) + 1, s(16), 2, rgb(124, 84, 52));
+    canvas.fillEllipse(x + s(14), y - s(36), s(12), s(6), LEAF);
+    canvas.fillCircle(x, y, s(32), rgb(132, 26, 34));
+    canvas.fillCircle(x - s(3), y - s(3), s(28), rgb(220, 44, 58));
+    canvas.fillCircle(x - s(12), y - s(12), s(8), rgb(240, 120, 128));
+  } else if (item == 1) {               // bubbles
+    static const int8_t SPOT[][3] = {{-12, 8, 24}, {18, -14, 15}, {20, 20, 10}};
+    for (auto& b : SPOT) {
+      canvas.fillCircle(x + s(b[0]), y + s(b[1]), s(b[2]), YELLOW);
+      canvas.fillCircle(x + s(b[0] - b[2] / 3), y + s(b[1] - b[2] / 3), s(b[2] / 4) + 1, WHITE);
     }
-    canvas.fillCircle(x, y - 3, 3, rgb(255, 210, 80));
+  } else {                              // flower
+    canvas.fillRect(x - 1, y, 3, s(36), LEAF);
+    canvas.fillEllipse(x + s(10), y + s(22), s(9), s(4), LEAF);
+    for (int i = 0; i < 6; i++) {
+      float a = i * 1.0472f + millis() / 1500.0f;
+      canvas.fillCircle(x + (int)(cosf(a) * s(17)), y - s(8) + (int)(sinf(a) * s(17)), s(10), YELLOW);
+    }
+    canvas.fillCircle(x, y - s(8), s(9), WHITE);
   }
 }
 
 void homeDraw() {
-  canvas.fillScreen(SOFT);
-  label("Fidget", 120, 40, &font::title, PINK);
+  position += (selected - position) * 0.25f;
+  float t = millis() / 1000.0f;
+
+  canvas.fillScreen(BLACK);
+  starsDraw();
+  label("Fidget", 120, 34, &font::body, YELLOW);
+
+  // Three arcs circling the middle slot
+  for (int i = 0; i < 3; i++) {
+    float start = fmodf(t * 40 + i * 120, 360);
+    canvas.fillArc(120, 128, 58, 55, start, start + 70, i == 0 ? YELLOW : AMBER);
+  }
+
+  int nearest = (int)floorf(position + 0.5f);
+  for (int k = nearest - 1; k <= nearest + 1; k++) {
+    float offset = k - position;
+    float size = max(0.45f, 1.0f - fabsf(offset) * 0.55f);
+    int bob = k == selected ? (int)(sinf(t * 3) * 3) : 0;
+    drawIcon(wrap(k), 120 + (int)(offset * SPACING), 128 + bob, size);
+  }
+
+  label(NAMES[wrap(selected)], 120, 214, &font::heading, WHITE);
   for (int i = 0; i < COUNT; i++) {
-    int y = 76 + i * 60;
-    uint16_t card = i == selected ? PINK : WHITE;
-    uint16_t text = i == selected ? WHITE : INK;
-    canvas.fillRoundRect(24, y, 192, 52, 14, card);
-    drawIcon(i, 54, y + 26);
-    canvas.setFont(&font::body);
-    canvas.setTextDatum(middle_left);
-    canvas.setTextColor(text);
-    canvas.drawString(NAMES[i], 82, y + 26);
+    bool on = i == wrap(selected);
+    canvas.fillCircle(120 + (i - 1) * 16, 246, on ? 4 : 2, on ? YELLOW : GREY);
   }
 }

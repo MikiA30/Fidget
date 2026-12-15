@@ -20,7 +20,6 @@ static const int COLS = 2 * MAX_W + 1;
 static const int STRIPS = 10;               // strips of peel round the fruit
 static const int CLICKS_PER_STRIP = 6;      // dial clicks to shave one strip
 static const int CLICKS = STRIPS * CLICKS_PER_STRIP;
-static const uint16_t BLACK = 0x0000;
 
 // Each fruit is a shape spun round its core. This gives its width, 0..1, at a height
 // running from 0 (top) to 1 (bottom).
@@ -90,7 +89,7 @@ void peelUpdate(const Input& in) {
     done = true;
     gardenAddSeed();
     burst(CX, CY, WHITE, 12);
-    burst(CX, CY, PINK, 12);
+    burst(CX, CY, YELLOW, 12);
   }
 }
 
@@ -234,9 +233,9 @@ void peelDraw() {
   }
 
   if (done) {
-    label("Seed planted!", 120, 240, &font::body, PINK);
-    label("Press the dial for another", 120, 260, &font::small, WHITE);
+    label("Seed planted!", 120, 240, &font::body, YELLOW);
+    label("Press the dial for another", 120, 260, &font::small, GREY);
   } else if (progress == 0) {
-    label("Turn the dial to peel", 120, 252, &font::small, WHITE);
+    label("Turn the dial to peel", 120, 252, &font::small, GREY);
   }
 }
