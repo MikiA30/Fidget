@@ -4,7 +4,11 @@ A pocket-sized fidget toy on a keychain. It has a small colour screen, two mecha
 
 Fidget was built as a present. Everything needed to make another one is here: the circuit board, the firmware and the case.
 
-![CAD render of the case, closed and taken apart](docs/images/case.png)
+<p align="center">
+  <img src="docs/images/device-front.jpg" width="26.7%" alt="Fidget from the front: yellow case, screen, two white keys and a black dial">
+  <img src="docs/images/device-angle.jpg" width="43.3%" alt="Fidget lying flat, seen from one corner">
+  <img src="docs/images/device-back.jpg" width="26%" alt="The black back shell">
+</p>
 
 ![Start-up, home menu, Bubble Pop and Memory Garden](docs/images/screens.png)
 
@@ -50,11 +54,24 @@ The board is through-hole only, with no resistors or capacitors to fit. The inpu
 
 Before ordering, the layout was printed at 1:1 on paper and the real parts were pushed through it. That test led to revision B: a larger board with the keys further apart. Details are in [`pcb/`](pcb/README.md).
 
+<p align="center">
+  <img src="docs/images/board-front.jpg" width="38%" alt="The soldered board from the front, with the screen, keys and dial fitted">
+  <img src="docs/images/board-back.jpg" width="38%" alt="The soldered board from the back, with the XIAO and the battery lead">
+</p>
+
+The soldered board on the bench, before it went into the case. Its screen shows an early version of Fruit Peel.
+
 ## Case
 
 Two shells snap together around the board with no screws: the front shell has six small catches on its lip, and the back shell's side walls are thin enough to spring over them. One M4 screw through the corner carries the keyring. Four printed pegs go through the board's mounting holes, and a small printed spacer holds the screen up against the front. The knob comes in three fits, because a push fit on a 6 mm shaft depends on the printer.
 
+<p align="center">
+  <img src="docs/images/device-open.jpg" width="48%" alt="The case opened: the battery sits in the back shell, the board and screen stay in the front shell">
+</p>
+
 The case is a Python script ([`case/cad/fidget_case.py`](case/cad/fidget_case.py)), so every dimension can be changed and the parts rebuilt. A second script places stand-ins for the real components inside the model and checks that nothing collides. The first print popped open and its knob jammed, so the catches, the depth of the back shell and the knob were reworked over two more rounds. The files here are the ones the finished device uses. Print files and assembly steps are in [`case/`](case/README.md).
+
+![CAD render of the case, closed and taken apart](docs/images/case.png)
 
 ## Firmware
 
