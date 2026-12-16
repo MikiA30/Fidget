@@ -10,6 +10,14 @@
 #include <vector>
 #include <algorithm>
 #include "upload_page.h"
+#if __has_include("private.h")
+#include "private.h"                                  // your own settings, kept out of git
+#endif
+
+// The Wi-Fi password for the photo page. Change it for your own build; it needs at least 8 characters.
+#ifndef PHOTO_WIFI_PASSWORD
+#define PHOTO_WIFI_PASSWORD "fidgetphotos"
+#endif
 
 static const char* const NETWORK = "Fidget";
 static const size_t MAX_PHOTO_BYTES = 200 * 1024;     // each photo is shrunk by the phone first
@@ -21,7 +29,7 @@ static int current = 0;
 static int loaded = -1;                               // which photo is in `picture` now
 static LGFX_Sprite picture;
 static bool ready = false, sharing = false;
-static const String password = "67676767";         // Wi-Fi passwords need at least 8 characters
+static const String password = PHOTO_WIFI_PASSWORD;
 static WebServer server(80);
 static DNSServer dns;
 static File incoming;

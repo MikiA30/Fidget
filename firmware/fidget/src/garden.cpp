@@ -1,5 +1,5 @@
 // Memory Garden: a night garden with one flower for every fruit peeled.
-// The count is kept in flash. The memories themselves are still to be added.
+// The count is kept in flash.
 #include "app.h"
 #include <Preferences.h>
 

@@ -50,23 +50,6 @@ void particlesDraw() {
   }
 }
 
-// The eight-bar logo for the second start-up screen, as strips: which bar, and where the
-// strip starts and ends across a 210 px wide drawing.
-struct LogoPiece { uint8_t bar, x0, x1; };
-static const LogoPiece LOGO[] = {
-  // I
-  {0, 0, 46}, {1, 0, 46}, {2, 10, 36}, {3, 10, 36}, {4, 10, 36}, {5, 10, 36}, {6, 0, 46}, {7, 0, 46},
-  // B
-  {0, 54, 112}, {1, 54, 118}, {2, 64, 84}, {2, 98, 122}, {3, 64, 114},
-  {4, 64, 114}, {5, 64, 84}, {5, 98, 122}, {6, 54, 118}, {7, 54, 112},
-  // M
-  {0, 130, 158}, {0, 182, 210}, {1, 130, 162}, {1, 178, 210}, {2, 140, 166}, {2, 174, 200},
-  {3, 140, 169}, {3, 171, 200}, {4, 140, 155}, {4, 157, 183}, {4, 185, 200},
-  {5, 140, 155}, {5, 160, 180}, {5, 185, 200}, {6, 130, 160}, {6, 164, 176}, {6, 180, 210},
-  {7, 130, 160}, {7, 167, 173}, {7, 180, 210},
-};
-static const int LOGO_X = 15, LOGO_Y = 122, BAR_H = 7, BAR_GAP = 4;
-
 // Draws a line of text a little brighter each step, so it fades in
 static void fadeIn(const char* text, int y, uint8_t r, uint8_t g, uint8_t b) {
   for (int step = 1; step <= 8; step++) {
@@ -76,35 +59,29 @@ static void fadeIn(const char* text, int y, uint8_t r, uint8_t g, uint8_t b) {
   }
 }
 
+// The start-up message, shown when the device comes back from being turned off. Change the three
+// lines to make it your own. For a message you would rather not publish (a greeting for the person
+// it is a present for, say), put your own showStartupMessage() in src/private.h instead: that file
+// is used when it exists, and git ignores it. See the README in this folder.
+#if __has_include("private.h")
+#define PRIVATE_STARTUP
+#include "private.h"
+#else
 static void showStartupMessage() {
   tft.fillScreen(BLACK);
   tft.setFont(&font::heading);
   tft.setTextDatum(middle_center);
   delay(300);
-  fadeIn("Made in Ithaca,", 106, 255, 255, 255);
-  fadeIn("for adventures", 138, 255, 255, 255);
-  fadeIn("in Texas.", 170, 255, 204, 0);
+  fadeIn("A little toy", 106, 255, 255, 255);
+  fadeIn("for restless", 138, 255, 255, 255);
+  fadeIn("hands.", 170, 255, 204, 0);
   for (int w = 0; w <= 60; w += 3) {                    // a yellow line grows out underneath
     tft.fillRect(LCD_WIDTH / 2 - w, 192, 2 * w, 3, YELLOW);
     delay(12);
   }
   delay(1600);
-
-  // Second screen: "Good luck at", then the logo builds up below it one line at a time
-  tft.fillScreen(BLACK);
-  fadeIn("Good luck at", 78, 255, 255, 255);
-  delay(300);
-  const uint16_t blue = rgb(40, 120, 255);
-  for (int bar = 0; bar < 8; bar++) {
-    for (int line = 0; line < BAR_H; line++) {
-      for (const LogoPiece& piece : LOGO)
-        if (piece.bar == bar)
-          tft.drawFastHLine(LOGO_X + piece.x0, LOGO_Y + bar * (BAR_H + BAR_GAP) + line, piece.x1 - piece.x0, blue);
-      delay(40);
-    }
-  }
-  delay(1800);
 }
+#endif
 
 // Every change of screen opens like a camera iris
 static const int IRIS_FRAMES = 12;
