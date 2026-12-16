@@ -31,5 +31,5 @@ Hold the dial for 0.7 s to move to the next test.
 
 ## Notes
 
-- The battery voltage reading assumes a 1:2 divider on GPIO10 and has not been checked against a meter.
+- There is no battery reading: the XIAO's "ADC_BAT" pad is not connected to the battery on this board.
 - The screen has rounded corners, so text is kept away from them.

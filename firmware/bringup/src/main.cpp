@@ -165,14 +165,6 @@ static void runFrameBenchmark() {
   pushPaletteFrame(frameIdx);
 }
 
-// Battery voltage
-static float batteryVolts() {
-  uint32_t mv = 0;
-  for (int i = 0; i < 16; i++) mv += analogReadMilliVolts(PIN_BAT_ADC);
-  mv /= 16;
-  return mv * 2 / 1000.0f;    // assumes a 1:2 divider on the board; check against a multimeter
-}
-
 // Screens
 // The panel has rounded corners (roughly a 40 px radius), so text near the top and bottom
 // is centred instead of starting at the left edge.
@@ -195,9 +187,8 @@ static void showStartupMessage() {
   tft.setTextColor(INK, WHITE);
   tft.setFont(&fonts::FreeSans12pt7b);
   tft.setTextDatum(middle_center);
-  tft.drawString("Made in Ithaca,", LCD_WIDTH / 2, 112);
-  tft.drawString("for adventures", LCD_WIDTH / 2, 142);
-  tft.drawString("in Texas.", LCD_WIDTH / 2, 172);
+  tft.drawString("Fidget", LCD_WIDTH / 2, 127);
+  tft.drawString("board test", LCD_WIDTH / 2, 157);
   tft.setTextDatum(top_left);
   tft.setFont(&fonts::Font0);
   delay(3000);
@@ -264,9 +255,8 @@ static void drawSleepTest() {
   tft.setCursor(12, 70);  tft.print("Wake: HOLD the dial ~1 s.");
   tft.setCursor(12, 90);  tft.print("Taps/spins/keys: stays asleep.");
   tft.setCursor(12, 110); tft.print("Expect: the inputs screen.");
-  tft.setCursor(12, 135); tft.printf("battery: %.2f V (unverified)", batteryVolts());
-  tft.setCursor(12, 160); tft.print("Measure battery current while");
-  tft.setCursor(12, 176); tft.print("asleep with a meter in series.");
+  tft.setCursor(12, 135); tft.print("Measure battery current while");
+  tft.setCursor(12, 151); tft.print("asleep with a meter in series.");
   tft.setFont(&fonts::Font0);
 }
 

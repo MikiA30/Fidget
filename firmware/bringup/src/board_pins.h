@@ -18,8 +18,7 @@
 #define PIN_KEY_A      5   // D4
 #define PIN_KEY_B      6   // D5
 
-// Battery sense (Seeed calls it ADC_BAT; divider ratio still to be checked)
-#define PIN_BAT_ADC   10
+// There is no battery gauge: the XIAO's "ADC_BAT" pad (GPIO10) is not connected to the battery.
 
 // Waveshare 1.69" ST7789V2: a 240 x 280 panel on a 240 x 320 controller,
 // so the visible area starts 20 rows down.
