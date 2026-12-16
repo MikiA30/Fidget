@@ -1,4 +1,4 @@
-# Assembly
+# Soldering the board
 
 Everything is through-hole. The XIAO goes on the **back** of the board; the keys, dial and display wires go on the **front**.
 
@@ -29,3 +29,5 @@ Everything is through-hole. The XIAO goes on the **back** of the board; the keys
 
 7. **USB test.** Plug in USB-C and upload `firmware/bringup`. Check the display, dial and keys.
 8. **Battery.** With the battery unplugged, solder the battery cable into J2, red to **+**. Hold the battery's plug next to the cable's socket and check that red lines up with red. Check with a multimeter that J2 **+** beeps through to J3 **+**, then plug the battery in.
+9. **Antenna.** Press the antenna's small plug onto the XIAO's antenna socket. Photos needs it for Wi-Fi.
+10. **Firmware and case.** Upload `firmware/fidget`, then fit the case following [`case/README.md`](../case/README.md).

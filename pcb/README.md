@@ -15,7 +15,7 @@ A 2-layer, 50 × 96 mm board designed in KiCad 7 (also opens in KiCad 8 and 9). 
 | Back | J2: battery cable (+ red, − black) |
 | Back | SW3: optional slide switch, or a wire link |
 | Back | J3: wire to the XIAO's BAT+ pad |
-| Corners | 4 holes for M2 screws |
+| Edges | 4 holes, 2.2 mm. The case's pegs go through them. |
 
 **Battery path:** battery → J2 → SW3 → J3 → XIAO BAT+ pad. Battery minus reaches the XIAO through the ground pin.
 
@@ -48,4 +48,4 @@ A 2-layer, 50 × 96 mm board designed in KiCad 7 (also opens in KiCad 8 and 9). 
 
 The boards were made by JLCPCB with their defaults: 2 layers, 1.6 mm, green, lead-free HASL. Upload the Gerber zip as it is.
 
-Assembly steps are in [`docs/ASSEMBLY.md`](../docs/ASSEMBLY.md).
+Soldering steps are in [`docs/ASSEMBLY.md`](../docs/ASSEMBLY.md).

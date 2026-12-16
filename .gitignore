@@ -5,12 +5,21 @@
 # macOS
 .DS_Store
 
+# Python
+__pycache__/
+
 # KiCad backups and local state
 *-backups/
 *.kicad_prl
 *.lck
 fp-info-cache
 _autosave-*
+
+# Personal settings for one particular device (see firmware/fidget/README.md)
+firmware/fidget/src/private.h
+
+# The screen maker's own drawing and 3D model (download them from Waveshare)
+case/datasheets/
 
 # Personal notes and old files
 _private/
